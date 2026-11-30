@@ -6,6 +6,7 @@ title: "Setting up prompt-scrub encryption without leaking the key"
 generated_at: "2026-09-15T19:13:26.875Z"
 model: "minimax-m3"
 char_count: 11000
+distributed_at: "2026-11-30T22:00:34.487Z"
 ---
 
 # Setting up prompt-scrub encryption without leaking the key
