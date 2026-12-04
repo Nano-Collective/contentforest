@@ -5,6 +5,7 @@ channel: reddit
 generated_at: "2026-05-31T23:19:02.091Z"
 model: "minimax-m3"
 char_count: 1773
+distributed_at: "2026-12-04T14:53:25.402Z"
 ---
 
 We've updated how we describe Nanocoder, and since this was a deliberate positioning choice rather than a feature change, it felt worth explaining the reasoning directly.
