@@ -5,6 +5,7 @@ channel: reddit
 generated_at: "2026-09-15T19:13:26.875Z"
 model: "minimax-m3"
 char_count: 2900
+distributed_at: "2026-12-04T14:56:27.460Z"
 ---
 
 We shipped encryption at rest for `prompt-scrub` session files in v1.4.0. The interesting design question turned out not to be the AES-256-GCM envelope (well-scoped, scrypt KDF, per-file salt and IV) but how the passphrase actually reaches the process, because the resolver is the part that determines whether the on-disk protection is real or theatre.
