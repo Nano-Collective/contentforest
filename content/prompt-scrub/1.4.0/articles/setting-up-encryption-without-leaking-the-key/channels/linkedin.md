@@ -5,6 +5,7 @@ channel: linkedin
 generated_at: "2026-09-15T19:13:26.875Z"
 model: "minimax-m3"
 char_count: 1900
+distributed_at: "2026-12-04T15:05:36.115Z"
 ---
 
 prompt-scrub v1.4.0 ships opt-in encryption for the on-disk session map. The headline covered the crypto. The harder question is how the passphrase actually reaches the process without leaking somewhere worse than the file we just protected.
