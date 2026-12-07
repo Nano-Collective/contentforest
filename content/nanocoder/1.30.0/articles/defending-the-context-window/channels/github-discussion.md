@@ -6,6 +6,7 @@ title: "Defending the context window in Nanocoder 1.30"
 generated_at: "2026-08-27T09:50:38.257Z"
 model: "minimax-m3"
 char_count: 17458
+distributed_at: "2026-12-07T22:32:02.816Z"
 ---
 
 The headline in v1.30.0 is consolidation. Underneath it, though, a quiet pile of work went into keeping tool results from re-entering model context unbounded. The release notes mention the changes in one paragraph; this article is about why each piece exists, where it lives in the source, and how they compose. The principle behind all of it: a tool should hand the model exactly what it needs to act next, never the largest payload the underlying primitive happens to produce.
