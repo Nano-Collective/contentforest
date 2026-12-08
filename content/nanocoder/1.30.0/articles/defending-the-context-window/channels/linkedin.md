@@ -5,6 +5,7 @@ channel: linkedin
 generated_at: "2026-08-27T09:50:38.257Z"
 model: "minimax-m3"
 char_count: 3250
+distributed_at: "2026-12-08T17:14:17.526Z"
 ---
 
 The headline in Nanocoder v1.30.0 is consolidation. Underneath it, a quiet pile of work went into keeping tool results from re-entering model context unbounded. The release notes mention it in one paragraph; we wanted to walk through why each piece exists.
