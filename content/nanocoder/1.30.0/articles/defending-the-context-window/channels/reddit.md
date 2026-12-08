@@ -5,6 +5,7 @@ channel: reddit
 generated_at: "2026-08-27T09:50:38.257Z"
 model: "minimax-m3"
 char_count: 9102
+distributed_at: "2026-12-08T17:16:28.079Z"
 ---
 
 Most of the v1.30 release notes are about consolidation (the `/settings` menu, the JSON editor, the VS Code chips), but the thing I want to talk about is what we did with tool results. Every tool call has always had a result; what changed in 1.30 is what that result looks like when it lands back in the model's context.
