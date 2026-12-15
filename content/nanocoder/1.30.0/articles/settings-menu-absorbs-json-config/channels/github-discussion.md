@@ -6,6 +6,7 @@ title: "How /settings ate the JSON config (and what stayed in code)"
 generated_at: "2026-08-27T09:50:38.257Z"
 model: "minimax-m3"
 char_count: 15907
+distributed_at: "2026-12-15T06:12:29.424Z"
 ---
 
 The headline change in Nanocoder v1.30.0 is consolidation: almost every remaining CLI setting now lives inside `/settings`, grouped into Appearance, Input, Behavior, Providers, MCP, and Advanced tabs. The release post covers the shape of that move. This article walks through the design decisions underneath: why the tabs are split the way they are, what the in-app JSON editor actually does when you press `w`, how the `NANOCODER_*` environment viewer decides what to show, and the parts of the old setup wizard that survived the rewrite, in reshaped form.
