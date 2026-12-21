@@ -2,15 +2,12 @@ name: Content Calendar Planner
 
 # The scheduling half of the content calendar. It generates nothing — it reads
 # committed content and (re)writes the per-week ledgers at content/_calendar/,
-# then opens (or updates) a single pull request with the refreshed ledgers
-# (they are a derived index, but main requires PRs). Runs daily to advance
-# "today" and pick up new releases, and on any push that changes content/ so
-# merging an X batch or a release pack reflows the calendar. The
-# `!content/_calendar/**` path filter stops the merged PR from retriggering it.
-#
-# The PR uses one long-lived branch (auto/calendar) that is force-updated on
-# each run, so there's always at most one open "Refresh content calendar" PR
-# reflecting the latest schedule. See scripts/plan-calendar.ts.
+# then pushes them straight to main (no pull request — they are a derived
+# index) once every ledger validates and the site still builds. Runs daily to
+# advance "today" and pick up new releases, and on any push that changes
+# content/ so a landed X batch or release pack reflows the calendar. The
+# `!content/_calendar/**` path filter stops its own push from retriggering it.
+# See scripts/plan-calendar.ts and scripts/ci/land-on-main.sh.
 
 on:
   schedule:
@@ -38,8 +35,7 @@ jobs:
     timeout-minutes: 10
 
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
 
     steps:
       - name: Checkout repository
@@ -69,30 +65,24 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Ensure PR label exists
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh label create calendar --color "0e8a16" --description "Automated content-calendar ledger refresh" --force
-
-      - name: Plan the calendar and open/update a PR
+      - name: Plan the calendar and push it to main
         env:
           INPUT_DATE: ${{ inputs.date }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAIN_PUSH_TOKEN: ${{ secrets.DISCUSSIONS_TOKEN }}
         run: |
           set -euo pipefail
           DATE="${INPUT_DATE:-$(date -u +%F)}"
-          BRANCH="auto/calendar"
           echo "Planning as of: $DATE"
 
-          # Build the branch fresh off the current main so the PR is a single
-          # clean commit of the latest ledger state.
+          # Plan on top of the current main (a scheduled run may have been
+          # queued behind another push).
           git fetch origin main
-          git checkout -B "$BRANCH" origin/main
+          git checkout --detach origin/main
 
           pnpm plan-calendar --date "$DATE" --commit
 
           # Validate every written ledger before publishing. A corrupt ledger
-          # should fail the run, not open a PR.
+          # should fail the run, not reach main.
           if [ -d content/_calendar ]; then
             for f in content/_calendar/*.json; do
               [ -e "$f" ] || continue
@@ -107,17 +97,10 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh content calendar (${DATE})"
-          git push --force origin "$BRANCH"
 
-          # Open a PR if one isn't already open for this branch; otherwise the
-          # force-push above already updated the existing PR.
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
-            gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "Refresh content calendar" \
-              --body $'Automated refresh of the content-calendar ledgers (`content/_calendar/*.json`) by the planner.\n\nThis is a derived index — review is a formality; merging updates the live `/calendar`. The `auto/calendar` branch is force-updated on each planner run, so this PR always reflects the latest schedule.' \
-              --label calendar
-          else
-            echo "PR already open for $BRANCH; the force-push updated it."
-          fi
+          # The check a PR used to get: the site still builds with the new
+          # ledgers. Only then does the commit go to main.
+          pnpm build
+          test -f dist/index.html
+
+          bash scripts/ci/land-on-main.sh

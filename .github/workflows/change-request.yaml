@@ -32,10 +32,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
+    outputs:
+      branch: ${{ steps.apply.outputs.branch }}
+      land: ${{ steps.candidate.outputs.land }}
+
     permissions:
       contents: write
       issues: write
-      pull-requests: write
 
     steps:
       - name: Verify requester is a public NC org member
@@ -109,7 +112,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Ensure PR / issue labels exist
+      - name: Ensure issue labels exist
         if: steps.gate.outputs.member == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -191,8 +194,8 @@ jobs:
           set -e
           echo "agent_status=$AGENT_STATUS" >> "$GITHUB_OUTPUT"
 
-      - name: Push branch and open PR
-        id: pr
+      - name: Push candidate branch
+        id: candidate
         if: always() && steps.apply.outputs.branch != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -206,10 +209,10 @@ jobs:
           set -euo pipefail
 
           # If the agent didn't actually change any tracked files, there's
-          # nothing to PR. Comment on the issue and exit cleanly.
+          # nothing to land. Comment on the issue and exit cleanly.
           git add content/
           if [ -z "$(git diff --cached --name-only)" ]; then
-            echo "agent produced no diff — nothing to PR"
+            echo "agent produced no diff — nothing to land"
             gh issue comment "$ISSUE" --body "The agent ran but did not modify any files. Either the request needed no change, or the scope was too narrow. Re-open with a clearer request, or add a \`/retry\` comment after editing the issue body."
             exit 0
           fi
@@ -217,33 +220,14 @@ jobs:
           git commit -m "change-request: ${PRODUCT} v${VERSION} (issue #${ISSUE})"
           git push --set-upstream origin "$BRANCH"
 
-          LABELS="change-request"
+          # Only content that passed validation goes on to land on main (the
+          # `land` job below). A failed attempt stays on its branch for
+          # inspection and never reaches main; /retry regenerates it.
           if [ "${AGENT_STATUS:-1}" -ne 0 ]; then
-            LABELS="change-request,failed-change"
+            gh issue comment "$ISSUE" --body "Change for this request was generated but failed validation, so nothing was pushed to \`main\`. The attempt is on branch [\`${BRANCH}\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${BRANCH}) — the \`change-request.json\` there has the validation report. Comment \`/retry\` to regenerate, or edit the issue body first to steer it."
+            exit 0
           fi
-
-          BODY=$(printf 'Closes #%s\n\nChange request from @%s — see issue for the request body.\n\n- Agent status: `%s`\n- Pack: `%s/%s`\n\nValidation ran during generation; the `change-request.json` sidecar in the diff has the report. A reviewer should sanity-check the content before merging.' \
-            "$ISSUE" "$REQUESTER" "$([ "${AGENT_STATUS:-1}" -eq 0 ] && echo passed || echo failed-validation)" "$PRODUCT" "$VERSION")
-
-          set +e
-          PR_URL=$(gh pr create \
-            --base main \
-            --head "$BRANCH" \
-            --title "Change request: ${PRODUCT} v${VERSION} (issue #${ISSUE})" \
-            --body "$BODY" \
-            --label "$LABELS")
-          PR_STATUS=$?
-          set -e
-
-          if [ "$PR_STATUS" -ne 0 ]; then
-            echo "::error::pr creation failed — deleting orphan remote branch"
-            git push origin --delete "$BRANCH" 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "The agent produced an edit but PR creation failed. Check the workflow logs and re-run with \`/retry\`."
-            exit 1
-          fi
-
-          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
-          gh issue comment "$ISSUE" --body "Change-request PR opened: $PR_URL"
+          echo "land=true" >> "$GITHUB_OUTPUT"
 
       - name: Clear processing label
         if: always()
@@ -256,3 +240,19 @@ jobs:
           if [ "${AGENT_STATUS:-1}" -ne 0 ]; then
             gh issue edit "$ISSUE" --add-label failed-change || true
           fi
+
+  # Validated content goes straight to main — no pull request. See
+  # land-content.yaml for the checks it runs first.
+  land:
+    needs: apply
+    if: needs.apply.outputs.land == 'true'
+    permissions:
+      contents: write
+      issues: write
+    uses: ./.github/workflows/land-content.yaml
+    with:
+      branch: ${{ needs.apply.outputs.branch }}
+      issue: ${{ format('{0}', github.event.issue.number) }}
+      what: Change
+    secrets:
+      MAIN_PUSH_TOKEN: ${{ secrets.DISCUSSIONS_TOKEN }}

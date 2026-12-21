@@ -29,7 +29,7 @@ If you find an unassigned issue you'd like to work on, comment on it so we don't
 
 ## Filing Requests via Issues
 
-Most content changes don't need a code PR — they go through an issue template that dispatches an agent and opens a PR for you. The flows wired up today:
+Most content changes don't need a code PR — they go through an issue template that dispatches an agent and, once the result validates, pushes it straight to `main` (no pull request). The flows wired up today:
 
 - **[Request new release content](https://github.com/Nano-Collective/contentforest/issues/new?template=release-request.yml)** (`release-request` label) — generate a full pack for a new product release. Pick the product (dropdown, auto-synced from `config/products.json`), enter the version (tag without the `v` prefix), and optionally add an angle to emphasise. The agent reads the product's GitHub release, generates the pack, validates it, and opens a PR off `release/<product>-<version>-issue-<n>` that auto-closes the issue on merge. Edit the issue body and comment `/retry` to re-run if the first attempt didn't land. Wired via [`scripts/parse-release-request.ts`](scripts/parse-release-request.ts) + `pnpm generate`.
 

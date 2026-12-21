@@ -12,22 +12,23 @@ name: Publish Scheduled Discussions
 # (crash between the two) is found by title on the next run and only stamped.
 # Overdue items from a failed run are caught up on the next one.
 #
-# Two triggers, because ledgers only reach main when the rolling
-# "Refresh content calendar" PR is merged:
-#   - push on content/_calendar/** — merging that PR is the natural "go"
-#     signal, so anything due publishes right after the merge instead of
+# Two triggers:
+#   - push on content/_calendar/** — the planner pushes refreshed ledgers
+#     straight to main, so anything newly due publishes right away instead of
 #     waiting for tomorrow's cron;
 #   - cron at 09:00 UTC weekdays (content is only scheduled Mon–Fri) — the
 #     backstop for items already on main whose day has now arrived, at a
 #     human hour rather than alongside the midnight crons.
 # The stamp commit touches the content file, not content/_calendar/**, so the
 # publisher never retriggers itself; the planner rerun it does trigger only
-# updates the rolling PR.
+# refreshes the ledgers.
 #
 # Secret: DISCUSSIONS_TOKEN — fine-grained PAT with Discussions: read+write and
 # Issues: read (labels) on Nano-Collective/organisation, plus Contents:
 # read+write on this repo for the stamp commit (main requires PRs for the
 # workflow token, but the PAT bypasses that the same way the Worker's does).
+# The other automations reuse it to push their output straight to main — see
+# scripts/ci/land-on-main.sh.
 
 on:
   schedule:

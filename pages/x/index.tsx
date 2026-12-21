@@ -48,7 +48,7 @@ export default function XDailyIndexPage({buckets}: Props) {
 
 				{buckets.length === 0 ? (
 					<p className="text-muted-foreground">
-						No daily X posts yet. The daily workflow opens a PR each morning.
+						No X posts yet. The weekly workflow publishes a batch each Monday.
 					</p>
 				) : (
 					<ul className="flex flex-col gap-3">
