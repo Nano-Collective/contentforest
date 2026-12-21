@@ -5,6 +5,7 @@ channel: reddit
 generated_at: "2026-08-27T09:50:38.257Z"
 model: "minimax-m3"
 char_count: 8131
+distributed_at: "2026-12-21T14:03:46.861Z"
 ---
 
 We shipped the `/settings` rebuild in Nanocoder v1.30.0 and figured folks might want the design notes underneath the headline. Here's the walkthrough.
