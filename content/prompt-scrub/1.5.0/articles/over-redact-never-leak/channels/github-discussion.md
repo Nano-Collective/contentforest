@@ -6,6 +6,7 @@ title: "Over-redact, never leak: how collision resolution actually works"
 generated_at: "2026-11-10T13:52:51.686Z"
 model: "minimax-m3"
 char_count: 19029
+distributed_at: "2026-12-21T14:11:58.257Z"
 ---
 
 `prompt-scrub` runs a dozen detectors over your text and then has to decide what to do when two of them claim the same characters. This post is about that decision, because it is the part of a scrubber where the failure modes are asymmetric in a way that matters.
