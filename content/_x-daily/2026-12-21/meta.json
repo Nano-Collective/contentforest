@@ -1,0 +1,348 @@
+{
+  "kind": "x-daily",
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T05:43:22.057Z",
+  "model": "MiniMax-M3.1-Flash",
+  "posts": [
+    {
+      "file": "nanocoder-1.md",
+      "source": "nanocoder",
+      "angle": "A failed edit hands back the real text",
+      "archetype": "til"
+    },
+    {
+      "file": "nanotune-1.md",
+      "source": "nanotune",
+      "angle": "Four ways to grade an answer",
+      "archetype": "by-the-numbers"
+    },
+    {
+      "file": "roster-1.md",
+      "source": "roster",
+      "angle": "Competent work about a business that does not exist",
+      "archetype": "problem-relief"
+    },
+    {
+      "file": "sentinel-1.md",
+      "source": "sentinel",
+      "angle": "The token you never gave the model",
+      "archetype": "sharp-take"
+    },
+    {
+      "file": "get-md-1.md",
+      "source": "get-md",
+      "angle": "A Markdown file gets cleaned too",
+      "archetype": "til"
+    },
+    {
+      "file": "json-up-1.md",
+      "source": "json-up",
+      "angle": "The error names the version",
+      "archetype": "til"
+    },
+    {
+      "file": "prompt-scrub-1.md",
+      "source": "prompt-scrub",
+      "angle": "Confidence you can set",
+      "archetype": "one-tip"
+    },
+    {
+      "file": "collective-1.md",
+      "source": "collective",
+      "angle": "Merging is not agreeing to build",
+      "archetype": "contrarian"
+    },
+    {
+      "file": "nanocoder-2.md",
+      "source": "nanocoder",
+      "angle": "Five agents, one message",
+      "archetype": "by-the-numbers"
+    },
+    {
+      "file": "nanotune-2.md",
+      "source": "nanotune",
+      "angle": "Two seeds, two different jobs",
+      "archetype": "til"
+    },
+    {
+      "file": "roster-2.md",
+      "source": "roster",
+      "angle": "Nothing goes out unread",
+      "archetype": "problem-relief"
+    },
+    {
+      "file": "sentinel-2.md",
+      "source": "sentinel",
+      "angle": "Price the audit before you run it",
+      "archetype": "problem-relief"
+    },
+    {
+      "file": "get-md-2.md",
+      "source": "get-md",
+      "angle": "Two converters, side by side",
+      "archetype": "one-tip"
+    },
+    {
+      "file": "json-up-2.md",
+      "source": "json-up",
+      "angle": "Your data types itself",
+      "archetype": "origin"
+    },
+    {
+      "file": "prompt-scrub-2.md",
+      "source": "prompt-scrub",
+      "angle": "The scrubber is not a firewall",
+      "archetype": "sharp-take"
+    },
+    {
+      "file": "collective-2.md",
+      "source": "collective",
+      "angle": "An empty fund, said out loud",
+      "archetype": "problem-relief"
+    },
+    {
+      "file": "nanocoder-3.md",
+      "source": "nanocoder",
+      "angle": "The failing test, distilled",
+      "archetype": "problem-relief"
+    },
+    {
+      "file": "nanotune-3.md",
+      "source": "nanotune",
+      "angle": "One fusion, four quantizations",
+      "archetype": "contrarian"
+    },
+    {
+      "file": "roster-3.md",
+      "source": "roster",
+      "angle": "Deleting is the maintenance",
+      "archetype": "one-tip"
+    },
+    {
+      "file": "sentinel-3.md",
+      "source": "sentinel",
+      "angle": "Severity is not confidence",
+      "archetype": "til"
+    },
+    {
+      "file": "get-md-3.md",
+      "source": "get-md",
+      "angle": "The context window you threw away",
+      "archetype": "problem-relief"
+    },
+    {
+      "file": "json-up-3.md",
+      "source": "json-up",
+      "angle": "Migrations that can wait",
+      "archetype": "problem-relief"
+    },
+    {
+      "file": "prompt-scrub-3.md",
+      "source": "prompt-scrub",
+      "angle": "One entity, one placeholder",
+      "archetype": "til"
+    },
+    {
+      "file": "collective-3.md",
+      "source": "collective",
+      "angle": "Nine checks, twenty lines",
+      "archetype": "by-the-numbers"
+    },
+    {
+      "file": "nanocoder-4.md",
+      "source": "nanocoder",
+      "angle": "One bundle, one agent",
+      "archetype": "til"
+    },
+    {
+      "file": "nanotune-4.md",
+      "source": "nanotune",
+      "angle": "Bad data is caught before training",
+      "archetype": "one-tip"
+    },
+    {
+      "file": "roster-4.md",
+      "source": "roster",
+      "angle": "It refuses to guess",
+      "archetype": "sharp-take"
+    },
+    {
+      "file": "sentinel-4.md",
+      "source": "sentinel",
+      "angle": "An uncertain pack rereads everything",
+      "archetype": "origin"
+    },
+    {
+      "file": "get-md-4.md",
+      "source": "get-md",
+      "angle": "One page, four ways in",
+      "archetype": "til"
+    },
+    {
+      "file": "json-up-4.md",
+      "source": "json-up",
+      "angle": "Version zero is a version",
+      "archetype": "by-the-numbers"
+    }
+  ],
+  "attempts": 3,
+  "final_status": "failed-validation",
+  "failures": [
+    {
+      "file": "content/_x-daily/2026-12-21/posts/get-md-1.md",
+      "rule": "file-exists",
+      "expected": "get-md-1.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/json-up-1.md",
+      "rule": "file-exists",
+      "expected": "json-up-1.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/prompt-scrub-1.md",
+      "rule": "file-exists",
+      "expected": "prompt-scrub-1.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/collective-1.md",
+      "rule": "file-exists",
+      "expected": "collective-1.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/nanocoder-2.md",
+      "rule": "file-exists",
+      "expected": "nanocoder-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/nanotune-2.md",
+      "rule": "file-exists",
+      "expected": "nanotune-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/roster-2.md",
+      "rule": "file-exists",
+      "expected": "roster-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/sentinel-2.md",
+      "rule": "file-exists",
+      "expected": "sentinel-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/get-md-2.md",
+      "rule": "file-exists",
+      "expected": "get-md-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/json-up-2.md",
+      "rule": "file-exists",
+      "expected": "json-up-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/prompt-scrub-2.md",
+      "rule": "file-exists",
+      "expected": "prompt-scrub-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/collective-2.md",
+      "rule": "file-exists",
+      "expected": "collective-2.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/nanocoder-3.md",
+      "rule": "file-exists",
+      "expected": "nanocoder-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/nanotune-3.md",
+      "rule": "file-exists",
+      "expected": "nanotune-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/roster-3.md",
+      "rule": "file-exists",
+      "expected": "roster-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/sentinel-3.md",
+      "rule": "file-exists",
+      "expected": "sentinel-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/get-md-3.md",
+      "rule": "file-exists",
+      "expected": "get-md-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/json-up-3.md",
+      "rule": "file-exists",
+      "expected": "json-up-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/prompt-scrub-3.md",
+      "rule": "file-exists",
+      "expected": "prompt-scrub-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/collective-3.md",
+      "rule": "file-exists",
+      "expected": "collective-3.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/nanocoder-4.md",
+      "rule": "file-exists",
+      "expected": "nanocoder-4.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/nanotune-4.md",
+      "rule": "file-exists",
+      "expected": "nanotune-4.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/roster-4.md",
+      "rule": "file-exists",
+      "expected": "roster-4.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/sentinel-4.md",
+      "rule": "file-exists",
+      "expected": "sentinel-4.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/get-md-4.md",
+      "rule": "file-exists",
+      "expected": "get-md-4.md",
+      "actual": "missing"
+    },
+    {
+      "file": "content/_x-daily/2026-12-21/posts/json-up-4.md",
+      "rule": "file-exists",
+      "expected": "json-up-4.md",
+      "actual": "missing"
+    }
+  ]
+}
