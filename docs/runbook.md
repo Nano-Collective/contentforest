@@ -17,34 +17,34 @@ Release packs are generated on demand, issue-driven, matching every other conten
    - **Product** — dropdown, auto-synced from `config/products.json` (e.g. `nanocoder`, `nanotune`, `get-md`, `json-up`).
    - **Version** — the release tag without the `v` prefix (e.g. `1.28.0`).
    - **Additional context** (optional) — an angle or emphasis folded into the source material the agent works from.
-3. File it. The agent reads the product's GitHub release, generates the full pack (channel posts + any articles), validates it, and opens a PR off `release/<product>-<version>-issue-<n>` that `Closes` the issue on merge. The run takes 8–15 minutes typical, longer worst case (`docs/handoff.md` §1 has the cost ceiling).
+3. File it. The agent reads the product's GitHub release, generates the full pack (channel posts + any articles) and validates it. The run takes 8–15 minutes typical, longer worst case (`docs/handoff.md` §1 has the cost ceiling).
 
-The PR carries the `release-request` label (and `failed-validation` if the hard rules failed). Review the diff, merge if it reads cleanly. The merge triggers a Cloudflare Pages rebuild and the pack appears at `/p/<product>/<version>/` on the live site within a minute.
+**No pull request.** A pack that passes validation is pushed straight to `main` by the `land` job (`land-content.yaml`), which first checks the commit only touches `content/` and that the site still builds. The issue gets a comment linking the commit and is closed; the push triggers a Cloudflare Pages rebuild and the pack appears at `/p/<product>/<version>/` on the live site within a few minutes. Every other request flow (change, collective, personal) lands the same way.
 
-**Iterating:** if the first attempt fails, edit the issue body to refine and comment `/retry` on the issue. To adjust the resulting PR, comment `/change <request>` on it (same as every other content PR).
+A pack that **fails** validation never reaches `main`: it is left on its `release/<product>-<version>-issue-<n>` branch, the issue is labelled `failed-validation` and told where to look. See [Reading a failed attempt](#reading-a-failed-attempt).
+
+**Iterating:** if the first attempt fails, edit the issue body to refine and comment `/retry` on the issue. To adjust a pack that has already landed, file a **Request a content change** issue.
 
 ## Calendar planner & weekly X batch
 
 Full reference in [`docs/calendar.md`](./calendar.md); the operational essentials:
 
-- **Weekly X batch** ([`x-daily.yaml`](https://github.com/Nano-Collective/contentforest/actions/workflows/x-daily.yaml), cron `15 0 * * 1`, Monday 00:15 UTC) generates the week's 30-post evergreen X pool (6/day × 5 weekdays) and opens a PR. Review + merge like any content PR. To run for a specific week, **Run workflow** with `date=<that week's Monday>`.
-- **Planner** ([`calendar-plan.yaml`](https://github.com/Nano-Collective/contentforest/actions/workflows/calendar-plan.yaml), daily cron `45 0 * * *` + on push to `content/**`) runs `pnpm plan-calendar --commit`, validates every ledger, and opens/force-updates a single **"Refresh content calendar" PR** off the `auto/calendar` branch. Merge it to land the ledgers on `main` and trigger a Pages rebuild; the live `/calendar` refreshes within a minute.
+- **Weekly X batch** ([`x-daily.yaml`](https://github.com/Nano-Collective/contentforest/actions/workflows/x-daily.yaml), cron `15 0 * * 1`, Monday 00:15 UTC) generates the week's 30-post evergreen X pool (6/day × 5 weekdays) and, if it validates, pushes it straight to `main`. A batch that fails validation turns the run red and stays on its `auto/x-daily-<date>` branch; re-run the workflow to regenerate it. To run for a specific week, **Run workflow** with `date=<that week's Monday>`.
+- **Planner** ([`calendar-plan.yaml`](https://github.com/Nano-Collective/contentforest/actions/workflows/calendar-plan.yaml), daily cron `45 0 * * *` + on push to `content/**`) runs `pnpm plan-calendar --commit`, validates every ledger, builds the site, and pushes the ledgers straight to `main`. That triggers a Pages rebuild — the live `/calendar` refreshes within a few minutes — and the discussion publisher (anything due is auto-posted; see `docs/calendar.md`).
 
-**One rolling PR:** the ledgers change daily, so the planner keeps a single force-updated PR (branch `auto/calendar`) rather than opening a new one each run. If you close it without merging, the next run reopens it. Review is a formality — it's a derived index.
+**How the automations push to `main`:** `main` requires a pull request for the workflow token, so every automation pushes with the `DISCUSSIONS_TOKEN` PAT via `scripts/ci/land-on-main.sh`. If that token expires, nothing lands — the runs go red at the push step. Rotate the secret and re-run.
 
 **Backfill / force a refresh:** dispatch `calendar-plan.yaml` (**Run workflow**), or locally `pnpm plan-calendar --commit` and commit `content/_calendar/`.
 
 **Weekend/weekday note:** the planner only schedules Monday–Friday. Empty weekend cells and a current-week Monday that's already in the past are expected, not a bug — unposted past items reflow forward onto the next weekday (see `docs/calendar.md` → Reflow).
 
-## Reading a `failed-validation` PR
+## Reading a failed attempt
 
-The PR opens with the `failed-validation` label when the validator's hard rules fail after the orchestrator's per-agent retry budget is exhausted. The pack is still pushed so a human can read what the agent produced and finish it.
+When the validator's hard rules still fail after the orchestrator's per-agent retry budget is exhausted, the attempt is **not** published. It is pushed to its request branch (`release/…`, `change/…`, `collective/…`, `personal/…` or `auto/x-daily-<date>`) so a human can read what the agent produced, and the issue is labelled `failed-validation` / `failed-change` with a link to the branch.
 
-1. Open the PR. The body summarises which agent failed (`failed_agent` field in `meta.json`).
-2. Open the `validate-content` workflow run on the PR (Checks tab → `validate-content`).
-3. Download the **`validation-report` artifact** — it's the structured `validation-report.json` listing every failure with `{file, rule, expected, actual}`.
-4. Apply the fixes by hand in the PR's branch.
-5. Push. The validator runs again automatically (Layer 2 PR check). When it goes green, merge.
+1. Open the branch from the issue comment. `meta.json` (or the `*-request.json` sidecar) records which agent failed (`failed_agent`) and the validator failures as `{file, rule, expected, actual}`.
+2. Usually: refine the issue body and comment `/retry` — the branch is discarded and regenerated.
+3. To finish it by hand instead: check out the branch, fix the files, run `pnpm validate --pack <product>/<version> --root content`, and open a PR from the branch (or push the fix to `main` if you have bypass rights).
 
 ### Validator rule reference
 
@@ -69,15 +69,15 @@ The PR opens with the `failed-validation` label when the validator's hard rules 
 
 ### Orphan branches
 
-The workflow deletes its own branches if PR creation fails or if the run produces no channel files (system failure). But if a branch persists after a failed run:
+The workflow deletes its own branch once the content lands on `main`, and when a run produces no channel files (system failure). A branch that is still there is a failed attempt; `/retry` replaces it, or delete it by hand:
 
 ```bash
 gh api -X DELETE repos/Nano-Collective/contentforest/git/refs/heads/release/<product>-<version>-issue-<n>
 ```
 
-### Dropped PRs
+### Abandoned attempts
 
-If a PR was closed without merging and you want to re-run the same `<product>/<version>`, comment `/retry` on the original **Request New Release Content** issue (edit the issue body first if you want to refine the request), or file a fresh one.
+If an attempt failed and you want to re-run the same `<product>/<version>`, comment `/retry` on the original **Request New Release Content** issue (edit the issue body first if you want to refine the request), or file a fresh one.
 
 ### Stale `_local/` or `_test/` content
 

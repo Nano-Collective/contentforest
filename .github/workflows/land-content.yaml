@@ -1,0 +1,137 @@
+name: Land Content
+
+# The automated stand-in for "a human reviews and merges the PR". The agent
+# workflows (release / change / collective / personal requests and the weekly
+# X batch) push their validated output to a candidate branch, then call this.
+# It runs on a fresh runner — nothing the agent did to its own machine carries
+# over — and:
+#
+#   1. refuses a candidate that touches anything outside content/;
+#   2. builds the site with the candidate's content (the check that used to
+#      run on the PR);
+#   3. pushes the candidate straight to main (scripts/ci/land-on-main.sh);
+#   4. deletes the candidate branch, and comments on + closes the issue.
+#
+# If a check fails the candidate branch is left in place for inspection and
+# the requesting issue is told; nothing reaches main.
+
+on:
+  workflow_call:
+    inputs:
+      branch:
+        description: "Candidate branch holding the content commit"
+        required: true
+        type: string
+      issue:
+        description: "Issue to comment on and close (omit for scheduled runs)"
+        required: false
+        type: string
+        default: ""
+      what:
+        description: "Short description for the issue comment, e.g. 'Release pack'"
+        required: false
+        type: string
+        default: "Content"
+    secrets:
+      MAIN_PUSH_TOKEN:
+        required: true
+
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout main
+        # pin: actions/checkout@v4.3.1
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up PNPM
+        # pin: pnpm/action-setup@v4.4.0
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          version: 10.11.0
+
+      - name: Use Node.js 22
+        # pin: actions/setup-node@v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Take the candidate, content only
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          git fetch origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+
+          # Agents only ever stage content/. Anything else on the candidate is
+          # a bug or tampering — it must not ride into main unreviewed.
+          OUTSIDE=$(git diff --name-only "origin/main...origin/${BRANCH}" -- . ':(exclude)content')
+          if [ -n "$OUTSIDE" ]; then
+            echo "::error::candidate ${BRANCH} changes files outside content/:"
+            echo "$OUTSIDE"
+            exit 1
+          fi
+
+          # Put the candidate on top of the current main, so what is built
+          # below is exactly what will land.
+          git checkout --detach "origin/${BRANCH}"
+          git rebase origin/main
+
+      - name: Build the site
+        run: |
+          set -euo pipefail
+          pnpm build
+          test -f dist/index.html
+
+      - name: Push to main
+        id: land
+        env:
+          MAIN_PUSH_TOKEN: ${{ secrets.MAIN_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          bash scripts/ci/land-on-main.sh
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Delete the candidate branch
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: git push origin --delete "$BRANCH" || true
+
+      - name: Close the issue
+        if: inputs.issue != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ inputs.issue }}
+          WHAT: ${{ inputs.what }}
+          SHA: ${{ steps.land.outputs.sha }}
+        run: |
+          gh issue comment "$ISSUE" --body "${WHAT} landed on \`main\`: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${SHA}. It goes live once the Pages deploy finishes. To revise it, file a change request or comment \`/retry\` here."
+          gh issue close "$ISSUE" --reason completed || true
+
+      - name: Report a failed landing
+        if: failure() && inputs.issue != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ inputs.issue }}
+          WHAT: ${{ inputs.what }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          gh issue comment "$ISSUE" --body "${WHAT} was generated but did not pass the checks to land on \`main\`, so nothing was published. The attempt is on branch [\`${BRANCH}\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${BRANCH}) and the reason is in the [workflow logs](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}). Comment \`/retry\` to regenerate."

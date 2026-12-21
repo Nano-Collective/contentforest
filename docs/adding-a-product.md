@@ -43,15 +43,15 @@ The product slug used everywhere — config, content directory, GH repo name, do
 
    Most products won't need this — the default (LinkedIn, X, GitHub Discussion, Reddit) is the right call for general-audience product releases.
 
-3. **Open a PR.** Standard review, merge. The issue-template product dropdowns are auto-synced — the `sync-release-products` workflow fires on push to `main` touching `config/products.json` and opens a follow-up PR to add the new slug to `.github/ISSUE_TEMPLATE/release-request.yml`. No hand-editing required; just merge the follow-up PR when it lands.
+3. **Open a PR.** Standard review, merge. The issue-template product dropdowns are auto-synced — the `sync-release-products` workflow fires on push to `main` touching `config/products.json` and commits the new slug to `.github/ISSUE_TEMPLATE/release-request.yml` on `main`. No hand-editing required.
 
 ## Backfill the most recent release
 
-Release packs are generated on demand, so once the product is merged (and the dropdown-sync PR has landed), produce the first pack by filing a request:
+Release packs are generated on demand, so once the product is merged (and the dropdown sync has run), produce the first pack by filing a request:
 
 1. Open a **[Request New Release Content](https://github.com/Nano-Collective/contentforest/issues/new?template=release-request.yml)** issue.
 2. Set **Product** to the new slug and **Version** to the latest tag (without the `v` prefix).
-3. Review the resulting PR.
+3. The pack lands on `main` once it validates; the issue is closed with a link to the commit.
 
 If the latest release body is thin (e.g. a docs-only patch), expect zero articles and short channel posts — that's correct behaviour, not a failure (planning §6.6 / handoff `Don'ts`).
 
@@ -60,7 +60,7 @@ If the latest release body is thin (e.g. a docs-only patch), expect zero article
 Once added, the new product has:
 
 - Release packs generated on demand by filing a **Request New Release Content** issue.
-- One PR per release pack at `content/<new-product>/<version>/`, validated automatically.
+- One commit per release pack at `content/<new-product>/<version>/`, validated automatically before it lands.
 - Visibility on the file viewer at `https://contentforest.nanocollective.org/p/<new-product>/`.
 - The same brand voice + channel rules as every other NC product.
 

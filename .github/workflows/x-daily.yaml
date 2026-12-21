@@ -11,7 +11,7 @@ on:
         required: false
         type: string
       dry_run:
-        description: "Write to content/_test/ instead of opening a PR"
+        description: "Write to content/_test/ instead of publishing"
         required: false
         type: boolean
         default: false
@@ -27,9 +27,12 @@ jobs:
     # the old daily budget.
     timeout-minutes: 180
 
+    outputs:
+      branch: ${{ steps.generate.outputs.branch }}
+      land: ${{ steps.generate.outputs.land }}
+
     permissions:
       contents: write
-      pull-requests: write
 
     steps:
       - name: Checkout repository
@@ -74,13 +77,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Ensure PR labels exist
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh label create x-daily --color "1f6feb" --description "Automated daily X-post PR" --force
-          gh label create failed-validation --color "d93f0b" --description "Validator found hard-rule failures" --force
-
       - name: Fetch reference docs
         run: pnpm fetch-refs
 
@@ -100,7 +96,8 @@ jobs:
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "Resolved week-of Monday: $DATE"
 
-      - name: Generate, validate, and open a PR
+      - name: Generate and validate
+        id: generate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
@@ -114,25 +111,32 @@ jobs:
           PACK_DIR="content/_x-daily/${DATE}"
           POSTS_DIR="${PACK_DIR}/posts"
 
-          # Skip if a branch already exists for this date — prevents duplicate
-          # PRs on retried runs.
-          if git ls-remote --heads origin "$BRANCH" | grep -q "$BRANCH"; then
-            echo "branch $BRANCH already exists on origin, skipping"
+          # Skip if this week's batch is already on main — prevents duplicates
+          # on retried runs.
+          if git cat-file -e "origin/main:${PACK_DIR}" 2>/dev/null; then
+            echo "${PACK_DIR} is already on main, skipping"
             exit 0
+          fi
+
+          # A leftover candidate branch is an earlier attempt that never landed
+          # (failed validation, or a failed landing). Re-running replaces it.
+          if git ls-remote --heads origin "$BRANCH" | grep -q "$BRANCH"; then
+            echo "replacing the earlier attempt on $BRANCH"
+            git push origin --delete "$BRANCH" || true
           fi
 
           git checkout -B "$BRANCH" origin/main
 
           if [ "${DRY_RUN:-false}" = "true" ]; then
             pnpm x-daily --date "$DATE" --test
-            echo "dry_run: skipping PR open"
+            echo "dry_run: not publishing"
             exit 0
           fi
 
-          # Run generation. Validation failures (posts present but rules broken)
-          # are NOT system failures — we still open a PR with failed-validation.
-          # Generation crashes (Nanocoder error, network, etc.) ARE system
-          # failures — clean up and surface them as red workflow status.
+          # Run generation. Generation crashes (Nanocoder error, network, etc.)
+          # are system failures — nothing is kept. Validation failures (posts
+          # present but rules broken) keep the candidate branch for inspection
+          # but do not land.
           set +e
           pnpm x-daily --date "$DATE" --commit
           GEN_STATUS=$?
@@ -142,9 +146,6 @@ jobs:
           POST_COUNT=$(find "$POSTS_DIR" -maxdepth 1 -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
           if [ "${POST_COUNT:-0}" -lt 1 ]; then
             echo "::error::x-daily produced no post files for ${DATE} — system failure"
-            rm -rf "$PACK_DIR"
-            git checkout main
-            git branch -D "$BRANCH" 2>/dev/null || true
             exit 1
           fi
 
@@ -152,9 +153,7 @@ jobs:
           # clean pass) and commit.
           git add content/_x-daily/
           if [ -z "$(git diff --cached --name-only)" ]; then
-            echo "no content changes after add; skipping PR"
-            git checkout main
-            git branch -D "$BRANCH" 2>/dev/null || true
+            echo "no content changes after add; nothing to publish"
             exit 0
           fi
           git commit -m "auto: x-daily posts ${DATE}"
@@ -163,34 +162,30 @@ jobs:
           META_PATH="${PACK_DIR}/meta.json"
           FINAL_STATUS=$(jq -r '.final_status // "unknown"' "$META_PATH" 2>/dev/null || echo "unknown")
           ATTEMPTS=$(jq -r '.attempts // 0' "$META_PATH" 2>/dev/null || echo "0")
+          echo "final status: ${FINAL_STATUS} after ${ATTEMPTS} attempt(s), ${POST_COUNT} posts"
 
-          LABELS="x-daily"
+          # Only a batch that passed validation lands on main (the `land` job
+          # below). A failed one stays on its branch and turns the run red.
           if [ "$FINAL_STATUS" != "passed" ] || [ "$GEN_STATUS" -ne 0 ]; then
-            LABELS="x-daily,failed-validation"
-          fi
-
-          BODY=$(printf 'Automated weekly X batch for the week of **%s** (the evergreen pool the calendar planner draws from).\n\n- Final status: `%s`\n- Attempts: `%s`\n- Posts: `%s`\n\nValidation ran during generation; the `meta.json` in the bucket has the report. A reviewer should sanity-check the posts before merging; the planner schedules them across the week once merged.' \
-            "$DATE" "$FINAL_STATUS" "$ATTEMPTS" "$POST_COUNT")
-
-          # Try to open the PR. If creation fails, the branch on origin is
-          # orphaned — delete it so the next run isn't blocked by the guard.
-          set +e
-          gh pr create \
-            --base main \
-            --head "$BRANCH" \
-            --title "Weekly X posts: week of ${DATE}" \
-            --body "$BODY" \
-            --label "$LABELS"
-          PR_STATUS=$?
-          set -e
-
-          if [ "$PR_STATUS" -ne 0 ]; then
-            echo "::error::pr creation failed for ${DATE} — deleting remote branch to unblock retries"
-            git push origin --delete "$BRANCH" 2>/dev/null || true
-            git checkout main
-            git branch -D "$BRANCH" 2>/dev/null || true
+            echo "::error::x-daily batch for ${DATE} failed validation — left on branch ${BRANCH}, not published. See ${META_PATH} there; re-run this workflow to regenerate."
             exit 1
           fi
 
-          git checkout main
-          git branch -D "$BRANCH" 2>/dev/null || true
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "land=true" >> "$GITHUB_OUTPUT"
+
+  # A validated batch goes straight to main — no pull request. See
+  # land-content.yaml for the checks it runs first. The planner then schedules
+  # the posts across the week.
+  land:
+    needs: generate
+    if: needs.generate.outputs.land == 'true'
+    permissions:
+      contents: write
+      issues: write
+    uses: ./.github/workflows/land-content.yaml
+    with:
+      branch: ${{ needs.generate.outputs.branch }}
+      what: Weekly X batch
+    secrets:
+      MAIN_PUSH_TOKEN: ${{ secrets.DISCUSSIONS_TOKEN }}

@@ -142,16 +142,15 @@ they don't work from a local dev server; viewing does.
 ## How it runs in CI
 
 - **Weekly X batch** — `x-daily.yaml`, cron `15 0 * * 1` (Monday 00:15 UTC).
-  Generates the 30-post batch and opens a PR for review. Merging it lets the
-  planner schedule the posts.
+  Generates the 30-post batch and, if it validates, pushes it straight to
+  `main` — no pull request. The planner then schedules the posts.
 - **Planner** — `calendar-plan.yaml`, daily cron `45 0 * * *` **and** on any push
-  to `content/**` (excluding `content/_calendar/**`, so merging its PR doesn't
+  to `content/**` (excluding `content/_calendar/**`, so its own push doesn't
   retrigger it). It runs `pnpm plan-calendar --commit`, validates every ledger,
-  and opens (or force-updates) a single **"Refresh content calendar" PR** off a
-  long-lived `auto/calendar` branch. Merging it lands the ledgers on `main` and
-  triggers a Cloudflare Pages rebuild — how the live calendar refreshes.
+  builds the site, and pushes the ledgers straight to `main`. That triggers a
+  Cloudflare Pages rebuild — how the live calendar refreshes.
 - **Discussion publisher** — `discussion-publish.yaml`, on push to
-  `content/_calendar/**` (i.e. merging the calendar PR) and cron `0 9 * * 1-5`
+  `content/_calendar/**` (i.e. each planner push) and cron `0 9 * * 1-5`
   (09:00 UTC weekdays). Auto-posts due `github-discussion` items — see below.
 
 > **One rolling PR.** The ledgers are a derived index that changes daily, so the
@@ -169,10 +168,11 @@ via the GraphQL API, and then stamps `distributed_at` with the same
 direct-to-main commit the distribute Worker makes. Every other channel stays
 copy-paste + **Mark distributed**.
 
-It triggers two ways, because ledgers only land on `main` when the rolling
-calendar PR is merged: **merging that PR publishes anything due immediately**
-(the merge is the human "go"), and the **09:00 UTC weekday cron** is the
-backstop for items already on `main` whose day has since arrived.
+It triggers two ways: the planner's push of refreshed ledgers to `main`
+**publishes anything newly due immediately**, and the **09:00 UTC weekday
+cron** is the backstop for items already on `main` whose day has since
+arrived. There is no merge step acting as a human "go" any more — a due
+github-discussion item is posted unless it has been marked **won't use**.
 
 - **Category + labels** come from `config/discussions.json`, mapped from the
   item's `type`: `release` → category *Annoucements* (the category name in the
@@ -183,7 +183,7 @@ backstop for items already on `main` whose day has since arrived.
   a stamped item is never re-posted. If a run posts but dies before stamping,
   the next run finds the discussion by title and only stamps. Overdue items
   (a red run, a skipped day) catch up on the next run. To veto a post, mark it
-  **won't use** before merging the calendar PR / before the 09:00 cron.
+  **won't use** before its scheduled day.
 - **Auth:** the `DISCUSSIONS_TOKEN` secret — a fine-grained PAT with
   Discussions read/write + Issues read on the org repo and Contents read/write
   on this repo.

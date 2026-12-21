@@ -2,7 +2,7 @@ name: Release Request
 
 # Issue-driven new-release content. Filing a "Request New Release Content"
 # issue (label `release-request`) generates a fresh pack for a product/version
-# and opens a PR. Sister to change-request.yaml — that one edits an existing
+# and pushes it straight to main once it validates. Sister to change-request.yaml — that one edits an existing
 # pack; this one creates one. Replaces the old scheduled/dispatch
 # daily-content workflow: we create content via issues like everything else.
 
@@ -36,10 +36,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
+    outputs:
+      branch: ${{ steps.generate.outputs.branch }}
+      land: ${{ steps.candidate.outputs.land }}
+
     permissions:
       contents: write
       issues: write
-      pull-requests: write
 
     steps:
       - name: Verify requester is a public NC org member
@@ -111,7 +114,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Ensure PR / issue labels exist
+      - name: Ensure issue labels exist
         if: steps.gate.outputs.member == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -188,7 +191,7 @@ jobs:
           # JSON.parse in CI. See change-request.yaml for the full rationale.
           #
           # Validation failures (content present but rules broken) are NOT
-          # system failures — we still open a PR with the failed-validation
+          # system failures — we still push the branch, flagged with the failed-validation
           # label. Generation crashes with no output ARE system failures,
           # caught by the channel-file discriminator in the next step.
           set +e
@@ -197,8 +200,8 @@ jobs:
           set -e
           echo "gen_status=$GEN_STATUS" >> "$GITHUB_OUTPUT"
 
-      - name: Push branch and open PR
-        id: pr
+      - name: Push candidate branch
+        id: candidate
         if: always() && steps.generate.outputs.branch != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -227,7 +230,7 @@ jobs:
           # Stage only content/ — never sneak in stray _repos/ or _refs/.
           git add content/
           if [ -z "$(git diff --cached --name-only)" ]; then
-            echo "generator produced no tracked diff — nothing to PR"
+            echo "generator produced no tracked diff — nothing to land"
             gh issue comment "$ISSUE" --body "The generator ran but did not write any tracked files. Comment \`/retry\` to try again."
             exit 0
           fi
@@ -240,37 +243,16 @@ jobs:
           GEN_ATTEMPTS=$(jq -r '.generation_attempts // 0' "$META_PATH" 2>/dev/null || echo "0")
           FIX_ATTEMPTS=$(jq -r '.auto_fix_attempts // 0' "$META_PATH" 2>/dev/null || echo "0")
 
-          LABELS="release-request"
-          if [ "$FINAL_STATUS" != "passed" ] || [ "${GEN_STATUS:-1}" -ne 0 ]; then
-            LABELS="release-request,failed-validation"
-          fi
-
-          BODY=$(printf 'Closes #%s\n\nNew release pack for **%s** v%s, requested by @%s.\n\n- Final status: `%s`\n- Generation attempts: `%s`\n- Auto-fix attempts: `%s`\n\nValidation ran during generation; the `meta.json` in the pack has the report. A reviewer should sanity-check the content before merging. Iterate on the PR with a `/change <request>` comment.' \
-            "$ISSUE" "$PRODUCT" "$VERSION" "$REQUESTER" "$FINAL_STATUS" "$GEN_ATTEMPTS" "$FIX_ATTEMPTS")
-
-          # Try to open the PR. If creation fails (auth, transient API error),
-          # the branch on origin is orphaned — delete it so /retry isn't
-          # blocked by the idempotency guard.
-          set +e
-          PR_URL=$(gh pr create \
-            --base main \
-            --head "$BRANCH" \
-            --title "Release pack: ${PRODUCT} v${VERSION} (issue #${ISSUE})" \
-            --body "$BODY" \
-            --label "$LABELS")
-          PR_STATUS=$?
-          set -e
-
-          if [ "$PR_STATUS" -ne 0 ]; then
-            echo "::error::pr creation failed — deleting orphan remote branch"
-            git push origin --delete "$BRANCH" 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "The pack was generated but PR creation failed. Check the workflow logs and comment \`/retry\`."
-            exit 1
-          fi
-
-          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
           echo "final_status=$FINAL_STATUS" >> "$GITHUB_OUTPUT"
-          gh issue comment "$ISSUE" --body "Release-pack PR opened: $PR_URL"
+
+          # Only content that passed validation goes on to land on main (the
+          # `land` job below). A failed attempt stays on its branch for
+          # inspection and never reaches main; /retry regenerates it.
+          if [ "$FINAL_STATUS" != "passed" ] || [ "${GEN_STATUS:-1}" -ne 0 ]; then
+            gh issue comment "$ISSUE" --body "Release pack for this request was generated but failed validation, so nothing was pushed to \`main\`. The attempt is on branch [\`${BRANCH}\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${BRANCH}) — the \`meta.json\` there has the validation report. Comment \`/retry\` to regenerate, or edit the issue body first to steer it."
+            exit 0
+          fi
+          echo "land=true" >> "$GITHUB_OUTPUT"
 
       - name: Clear processing label
         if: always()
@@ -278,9 +260,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
           GEN_STATUS: ${{ steps.generate.outputs.gen_status }}
-          FINAL_STATUS: ${{ steps.pr.outputs.final_status }}
+          FINAL_STATUS: ${{ steps.candidate.outputs.final_status }}
         run: |
           gh issue edit "$ISSUE" --remove-label processing || true
           if [ "${GEN_STATUS:-1}" -ne 0 ] || { [ -n "${FINAL_STATUS:-}" ] && [ "${FINAL_STATUS}" != "passed" ]; }; then
             gh issue edit "$ISSUE" --add-label failed-validation || true
           fi
+
+  # Validated content goes straight to main — no pull request. See
+  # land-content.yaml for the checks it runs first.
+  land:
+    needs: generate
+    if: needs.generate.outputs.land == 'true'
+    permissions:
+      contents: write
+      issues: write
+    uses: ./.github/workflows/land-content.yaml
+    with:
+      branch: ${{ needs.generate.outputs.branch }}
+      issue: ${{ format('{0}', github.event.issue.number) }}
+      what: Release pack
+    secrets:
+      MAIN_PUSH_TOKEN: ${{ secrets.DISCUSSIONS_TOKEN }}

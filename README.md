@@ -14,7 +14,7 @@ Open [`contentforest.nanocollective.org`](https://contentforest.nanocollective.o
 
 ## Requesting content or amends
 
-You don't need to touch the repo or run anything locally to ask for content or a change. Issue templates trigger an agent that does the work and opens a PR for review:
+You don't need to touch the repo or run anything locally to ask for content or a change. Issue templates trigger an agent that does the work and, once it validates, pushes it straight to `main`:
 
 - **[Request new release content](https://github.com/Nano-Collective/contentforest/issues/new?template=release-request.yml)** — generate a full pack for a new product release. Pick the product (dropdown, auto-synced from `config/products.json`), enter the version (tag without the `v` prefix, e.g. `1.28.0`), and optionally add an angle to emphasise. The agent reads the product's GitHub release, generates the pack, validates it, and opens a PR that auto-closes the issue on merge. If the first attempt doesn't land cleanly, edit the issue body and comment `/retry` to re-run.
 
@@ -41,7 +41,7 @@ For a real CI-driven generation, file a [Request New Release Content](https://gi
 ## Documentation
 
 - **[`CONTRIBUTING.md`](./CONTRIBUTING.md)** — dev setup, test gate, coding standards, and the divergences from the [Nano Collective playbook](https://docs.nanocollective.org/collective/projects/creating-a-new-project) this repo takes.
-- **[`docs/runbook.md`](./docs/runbook.md)** — requesting release packs, reading failed-validation PRs, recovering from broken state.
+- **[`docs/runbook.md`](./docs/runbook.md)** — requesting release packs, reading failed attempts, recovering from broken state.
 - **[`docs/calendar.md`](./docs/calendar.md)** — the content calendar: scheduling rules, the planner, the weekly X batch, and how it runs.
 - **[`docs/local-development.md`](./docs/local-development.md)** — local generation workflow for prompt tuning.
 - **[`docs/adding-a-product.md`](./docs/adding-a-product.md)** — onboarding a new NC product.

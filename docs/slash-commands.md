@@ -11,7 +11,7 @@ Two slash commands in the ContentForest pipeline. Both are issue/PR-comment trig
 | Command | Where | Purpose |
 | --- | --- | --- |
 | [`/retry`](#retry) | On the **issue** that requested generation | Re-run the agent with the same request body. Used when the first run failed validation, errored, or the requester edited the issue. |
-| [`/change <text>`](#change-text) | On the **PR** that the agent opened | Re-run the agent against the existing PR branch with `<text>` as a change request. Used to iterate on content without closing and re-opening. |
+| [`/change <text>`](#change-text) | On a **PR** opened by hand from a request branch | Re-run the agent against that PR branch with `<text>` as a change request. The agents no longer open PRs themselves — validated content goes straight to `main` — so this only applies when you open a PR from a failed attempt's branch to finish it. |
 
 Neither command works without context: `/retry` only fires on issues that already have a `*-request` label; `/change` only fires on PRs whose branch matches one of the four shapes the parser knows.
 
@@ -19,7 +19,7 @@ Neither command works without context: `/retry` only fires on issues that alread
 
 ## `/retry`
 
-Re-runs the request agent against the **same issue body**. The original branch (if any) is deleted, the parser re-extracts the issue-form fields, the orchestrator spawns the agent fresh, and a new PR is opened.
+Re-runs the request agent against the **same issue body**. The original branch (if any) is deleted, the parser re-extracts the issue-form fields, the orchestrator spawns the agent fresh, and the result lands on `main` if it validates.
 
 ### Where it works
 
@@ -40,9 +40,9 @@ It does **not** fire on:
 1. Open the issue.
 2. Edit the issue body if you want to refine the request first (the parser reads the body, not the comment).
 3. Add a new comment whose body **starts with** `/retry`.
-4. The workflow fires, marks the issue `processing`, deletes the previous attempt's branch, runs the agent, opens a fresh PR.
+4. The workflow fires, marks the issue `processing`, deletes the previous attempt's branch, runs the agent, and pushes the result to `main` if it validates.
 
-Anything after `/retry` in the comment is ignored — the request comes from the issue body, not the comment. So `/retry please be tighter this time` works the same as `/retry`. If you want to add a directive at runtime, use `/change` on the resulting PR instead.
+Anything after `/retry` in the comment is ignored — the request comes from the issue body, not the comment. So `/retry please be tighter this time` works the same as `/retry`. If you want to add a directive, put it in the issue body before commenting `/retry`.
 
 ### Examples
 
@@ -56,7 +56,7 @@ Anything after `/retry` in the comment is ignored — the request comes from the
 
 ### What it doesn't do
 
-- It doesn't reset labels or close PRs from prior attempts. If the previous attempt opened a `failed-change` PR, that PR stays open until you close it manually. The orphan branch deletion only handles branches that don't yet have a PR; once a PR exists, the next `/retry` will fail to push because the branch already has commits and history. In practice: close the failed PR before `/retry`-ing.
+- It doesn't reset labels from prior attempts. If you opened a PR by hand from a failed attempt's branch, close it before `/retry`-ing — `/retry` deletes that branch.
 - It doesn't re-fetch reference docs unless the workflow runs `pnpm fetch-refs` (it does, every run).
 
 ---
