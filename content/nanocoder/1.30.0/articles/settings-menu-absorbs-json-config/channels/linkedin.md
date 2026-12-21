@@ -5,6 +5,7 @@ channel: linkedin
 generated_at: "2026-08-27T09:50:38.257Z"
 model: "minimax-m3"
 char_count: 2907
+distributed_at: "2026-12-21T14:03:49.977Z"
 ---
 
 Most of Nanocoder v1.30.0 is consolidation, and the largest piece is `/settings`. We walked through the design in a longer write-up; this is the short version.
