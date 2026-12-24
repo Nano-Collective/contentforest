@@ -1,6 +1,6 @@
 {
   "week_of": "2027-01-04",
-  "generated_at": "2026-12-23T06:31:50.974Z",
+  "generated_at": "2026-12-24T06:42:42.665Z",
   "days": {
     "2027-01-04": [
       {
@@ -223,6 +223,12 @@
         "type": "evergreen-x",
         "ref": "content/_x-daily/2026-11-02/posts/roster-3.md",
         "source": "roster"
+      },
+      {
+        "slot": "x-7",
+        "channel": "x",
+        "type": "follow-up",
+        "ref": "content/nanocoder/1.31.0/articles/vscode-sidebar-overhaul/channels/x.md"
       }
     ],
     "2027-01-08": [

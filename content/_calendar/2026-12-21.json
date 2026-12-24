@@ -1,6 +1,6 @@
 {
   "week_of": "2026-12-21",
-  "generated_at": "2026-12-23T06:31:50.974Z",
+  "generated_at": "2026-12-24T06:42:42.665Z",
   "days": {
     "2026-12-21": [
       {
@@ -11,49 +11,7 @@
       }
     ],
     "2026-12-22": [],
-    "2026-12-23": [
-      {
-        "slot": "x-1",
-        "channel": "x",
-        "type": "follow-up",
-        "ref": "content/nanocoder/1.31.0/articles/vscode-sidebar-overhaul/channels/x.md"
-      },
-      {
-        "slot": "x-2",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-09/posts/get-md-2.md",
-        "source": "get-md"
-      },
-      {
-        "slot": "x-3",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-09/posts/json-up-2.md",
-        "source": "json-up"
-      },
-      {
-        "slot": "x-4",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-16/posts/nanocoder-1.md",
-        "source": "nanocoder"
-      },
-      {
-        "slot": "x-5",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-16/posts/nanotune-1.md",
-        "source": "nanotune"
-      },
-      {
-        "slot": "x-6",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-09/posts/prompt-scrub-2.md",
-        "source": "prompt-scrub"
-      }
-    ],
+    "2026-12-23": [],
     "2026-12-24": [
       {
         "slot": "linkedin-1",
