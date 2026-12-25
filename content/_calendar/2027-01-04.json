@@ -1,6 +1,6 @@
 {
   "week_of": "2027-01-04",
-  "generated_at": "2026-12-24T06:42:42.665Z",
+  "generated_at": "2026-12-25T06:57:08.815Z",
   "days": {
     "2027-01-04": [
       {
@@ -273,6 +273,24 @@
         "type": "evergreen-x",
         "ref": "content/_x-daily/2026-11-02/posts/nanotune-4.md",
         "source": "nanotune"
+      },
+      {
+        "slot": "linkedin-1",
+        "channel": "linkedin",
+        "type": "follow-up",
+        "ref": "content/nanocoder/1.31.0/articles/lifecycle-hooks/channels/linkedin.md"
+      },
+      {
+        "slot": "reddit-1",
+        "channel": "reddit",
+        "type": "follow-up",
+        "ref": "content/nanocoder/1.31.0/articles/lifecycle-hooks/channels/reddit.md"
+      },
+      {
+        "slot": "x-7",
+        "channel": "x",
+        "type": "follow-up",
+        "ref": "content/nanocoder/1.31.0/articles/lifecycle-hooks/channels/x.md"
       }
     ],
     "2027-01-09": [],
