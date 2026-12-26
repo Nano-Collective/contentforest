@@ -1,6 +1,6 @@
 {
   "week_of": "2027-01-11",
-  "generated_at": "2026-12-25T06:57:08.815Z",
+  "generated_at": "2026-12-26T06:38:21.018Z",
   "days": {
     "2027-01-11": [
       {
@@ -61,6 +61,12 @@
         "type": "evergreen-x",
         "ref": "content/_x-daily/2026-10-26/posts/nanotune-1.md",
         "source": "nanotune"
+      },
+      {
+        "slot": "x-7",
+        "channel": "x",
+        "type": "follow-up",
+        "ref": "content/prompt-scrub/1.4.0/articles/design-of-the-encrypted-session-envelope/channels/x.md"
       }
     ],
     "2027-01-12": [
