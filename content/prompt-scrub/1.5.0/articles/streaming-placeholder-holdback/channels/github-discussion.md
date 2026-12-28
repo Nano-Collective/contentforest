@@ -6,6 +6,7 @@ title: "Why a scrubber has to hold back half a placeholder"
 generated_at: "2026-11-10T13:52:51.686Z"
 model: "minimax-m3"
 char_count: 15119
+distributed_at: "2026-12-28T07:23:45.338Z"
 ---
 
 `prompt-scrub` replaces identifying content in a prompt with a placeholder like `«Email_1»`, sends the scrubbed prompt to the model, and puts the real value back in whatever comes back. On a non-streaming response that is straightforward: the whole body arrives, you run one regex over it, you swap the placeholders.
