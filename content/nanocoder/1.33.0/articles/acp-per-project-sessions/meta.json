@@ -1,0 +1,7 @@
+{
+  "slug": "acp-per-project-sessions",
+  "title": "One ACP agent process, many projects: how session isolation works",
+  "focus": "Every ACP session now binds to its own folder - reading that project's agents.config.json, .mcp.json, custom tools, commands and skills, and starting on that project's provider - so one long-lived agent process can serve several editor chats in different repositories without their settings leaking into each other.",
+  "generated_at": "2026-12-29T22:55:09.451Z",
+  "model": "MiniMax-M3.1-Flash"
+}
