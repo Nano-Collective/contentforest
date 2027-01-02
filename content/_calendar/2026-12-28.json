@@ -1,6 +1,6 @@
 {
   "week_of": "2026-12-28",
-  "generated_at": "2027-01-01T07:38:18.577Z",
+  "generated_at": "2027-01-02T07:06:45.471Z",
   "days": {
     "2026-12-28": [
       {
@@ -13,61 +13,7 @@
     "2026-12-29": [],
     "2026-12-30": [],
     "2026-12-31": [],
-    "2027-01-01": [
-      {
-        "slot": "linkedin-1",
-        "channel": "linkedin",
-        "type": "follow-up",
-        "ref": "content/nanocoder/1.27.0/articles/daemon-event-triggered-runs/channels/linkedin.md"
-      },
-      {
-        "slot": "reddit-1",
-        "channel": "reddit",
-        "type": "follow-up",
-        "ref": "content/nanocoder/1.27.0/articles/daemon-event-triggered-runs/channels/reddit.md"
-      },
-      {
-        "slot": "x-1",
-        "channel": "x",
-        "type": "follow-up",
-        "ref": "content/nanocoder/1.27.0/articles/daemon-event-triggered-runs/channels/x.md"
-      },
-      {
-        "slot": "x-2",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-09/posts/nanocoder-4.md",
-        "source": "nanocoder"
-      },
-      {
-        "slot": "x-3",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-09/posts/nanotune-4.md",
-        "source": "nanotune"
-      },
-      {
-        "slot": "x-4",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-02/posts/prompt-scrub-3.md",
-        "source": "prompt-scrub"
-      },
-      {
-        "slot": "x-5",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-09/posts/roster-4.md",
-        "source": "roster"
-      },
-      {
-        "slot": "x-6",
-        "channel": "x",
-        "type": "evergreen-x",
-        "ref": "content/_x-daily/2026-11-09/posts/sentinel-4.md",
-        "source": "sentinel"
-      }
-    ],
+    "2027-01-01": [],
     "2027-01-02": [],
     "2027-01-03": []
   }

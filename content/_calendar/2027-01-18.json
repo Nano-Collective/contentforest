@@ -1,6 +1,6 @@
 {
   "week_of": "2027-01-18",
-  "generated_at": "2027-01-01T07:38:18.577Z",
+  "generated_at": "2027-01-02T07:06:45.471Z",
   "days": {
     "2027-01-18": [
       {
@@ -123,6 +123,24 @@
         "type": "evergreen-x",
         "ref": "content/_x-daily/2026-10-19/posts/json-up-4.md",
         "source": "json-up"
+      },
+      {
+        "slot": "linkedin-1",
+        "channel": "linkedin",
+        "type": "follow-up",
+        "ref": "content/nanocoder/1.27.0/articles/daemon-event-triggered-runs/channels/linkedin.md"
+      },
+      {
+        "slot": "reddit-1",
+        "channel": "reddit",
+        "type": "follow-up",
+        "ref": "content/nanocoder/1.27.0/articles/daemon-event-triggered-runs/channels/reddit.md"
+      },
+      {
+        "slot": "x-7",
+        "channel": "x",
+        "type": "follow-up",
+        "ref": "content/nanocoder/1.27.0/articles/daemon-event-triggered-runs/channels/x.md"
       }
     ],
     "2027-01-20": [
